@@ -47,7 +47,11 @@ jobs:
       - name: Instalar
         if: steps.g.outputs.ok == 'true'
         working-directory: sistema
-        run: npm install --no-save --no-package-lock --no-audit --no-fund --loglevel=error @supabase/supabase-js@^2.45.0 baileys@7.0.2 pino@^9.6.0 sharp@^0.34.5 qrcode@1.5.4 @vercel/functions@^3.0.0 tsx
+        run: npm install --no-save --no-package-lock --no-audit --no-fund --loglevel=error @supabase/supabase-js@^2.45.0 baileys@7.0.2 pino@^9.6.0 sharp@^0.34.5 qrcode@1.5.4 @vercel/functions@^3.0.0 tsx playwright
+      - name: Navegador (só no teste de fotos)
+        if: github.event.inputs.medir == 'navegador'
+        working-directory: sistema
+        run: npx playwright install --with-deps chromium
       - name: Rodada
         if: steps.g.outputs.ok == 'true'
         working-directory: sistema
