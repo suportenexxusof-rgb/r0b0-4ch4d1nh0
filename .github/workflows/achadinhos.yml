@@ -1,0 +1,49 @@
+name: Achadinhos
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: achadinhos
+  cancel-in-progress: false
+
+jobs:
+  rodada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
+      SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+      LEITURA: ${{ secrets.NEXXUS_LEITURA }}
+    steps:
+      - name: Conferir segredos
+        id: g
+        run: |
+          if [ -n "$LEITURA" ] && [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_KEY" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "Segredos ainda não cadastrados."; fi
+      - uses: actions/checkout@v4
+        if: steps.g.outputs.ok == 'true'
+        with:
+          repository: suportenexxusof-rgb/Nexxus
+          token: ${{ secrets.NEXXUS_LEITURA }}
+          path: sistema
+      - uses: actions/setup-node@v4
+        if: steps.g.outputs.ok == 'true'
+        with:
+          node-version: '20'
+      - uses: actions/cache@v4
+        if: steps.g.outputs.ok == 'true'
+        with:
+          path: ~/.npm
+          key: achadinhos-npm-v1
+      - name: Instalar
+        if: steps.g.outputs.ok == 'true'
+        working-directory: sistema
+        run: npm install --no-save --no-package-lock --no-audit --no-fund --loglevel=error @supabase/supabase-js@^2.45.0 baileys@7.0.2 pino@^9.6.0 sharp@^0.34.5 qrcode@1.5.4 @vercel/functions@^3.0.0 tsx
+      - name: Rodada
+        if: steps.g.outputs.ok == 'true'
+        working-directory: sistema
+        run: npx tsx scripts/robo-github.ts
