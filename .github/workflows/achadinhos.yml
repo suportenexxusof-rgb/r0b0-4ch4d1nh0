@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+    inputs:
+      medir:
+        description: 'Só medir o tamanho da conexão guardada (sim/não)'
+        default: 'nao'
 
 concurrency:
   group: achadinhos
@@ -19,6 +23,7 @@ jobs:
       ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
       SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
       LEITURA: ${{ secrets.NEXXUS_LEITURA }}
+      MEDIR: ${{ github.event.inputs.medir == 'sim' && 'sim' || 'nao' }}
     steps:
       - name: Conferir segredos
         id: g
