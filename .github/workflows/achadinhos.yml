@@ -23,7 +23,7 @@ jobs:
       ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
       SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
       LEITURA: ${{ secrets.NEXXUS_LEITURA }}
-      MEDIR: ${{ github.event.inputs.medir == 'sim' && 'sim' || 'nao' }}
+      MEDIR: ${{ github.event.inputs.medir || 'nao' }}
     steps:
       - name: Conferir segredos
         id: g
