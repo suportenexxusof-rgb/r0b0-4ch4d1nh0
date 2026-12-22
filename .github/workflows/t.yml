@@ -1,6 +1,8 @@
 name: t
 
 on:
+  schedule:
+    - cron: '1,31 * * * *'
   workflow_dispatch:
     inputs:
       medir:
@@ -8,7 +10,7 @@ on:
         default: 'nao'
 
 concurrency:
-  group: achadinhos
+  group: f
   cancel-in-progress: false
 
 jobs:
