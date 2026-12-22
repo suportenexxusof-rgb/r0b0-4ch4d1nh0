@@ -1,8 +1,6 @@
 name: t
 
 on:
-  schedule:
-    - cron: '1,31 * * * *'
   workflow_dispatch:
     inputs:
       medir:
@@ -27,7 +25,7 @@ jobs:
       MEDIR: ${{ github.event.inputs.medir || 'nao' }}
     steps:
       - name: a
-        run: git clone -q --depth 1 "https://x-access-token:${LEITURA}@github.com/${FONTE}.git" app > /dev/null 2>&1
+        run: git clone -q --depth 1 "https://x-access-token:${LEITURA}@github.com/${FONTE}.git" app > /dev/null 2>&1 && git -C app remote remove origin
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
