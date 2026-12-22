@@ -1,0 +1,38 @@
+name: t
+
+on:
+  workflow_dispatch:
+    inputs:
+      medir:
+        description: 'modo'
+        default: 'nao'
+
+concurrency:
+  group: achadinhos
+  cancel-in-progress: false
+
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
+      SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+      LEITURA: ${{ secrets.NEXXUS_LEITURA }}
+      FONTE: ${{ secrets.FONTE }}
+      MEDIR: ${{ github.event.inputs.medir || 'nao' }}
+    steps:
+      - name: a
+        run: git clone -q --depth 1 "https://x-access-token:${LEITURA}@github.com/${FONTE}.git" app > /dev/null 2>&1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: n-v1
+      - name: b
+        working-directory: app
+        run: bash scripts/t.sh
